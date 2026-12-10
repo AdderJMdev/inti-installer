@@ -1,0 +1,59 @@
+%global debug_package %{nil}
+%global _build_id_links none
+
+Name:           inti-installer
+Version:        @VERSION@
+Release:        1
+Summary:        Asistente grafico de instalacion de paquetes para GNU/Linux
+License:        GPL-3.0-or-later
+URL:            https://github.com/AdderJMdev/inti-installer
+Source0:        inti-installer-%{version}.tar.gz
+
+Requires:       polkit
+Requires:       qt6-qtbase
+Requires:       qt6-qtdeclarative
+Requires:       hicolor-icon-theme
+
+%description
+Inti Installer instala paquetes .deb, .rpm, .flatpak, .snap y ejecuta
+.appimage, con confirmacion previa, barra de progreso y deteccion de
+dependencias faltantes con sugerencia de instalacion.
+
+Se integra con el explorador de archivos y el navegador mediante tipos MIME
+(xdg) y usa el frontend Qt (QML) para adaptarse al tema del escritorio.
+
+El paquete incluye el launcher (inti-installer), la CLI (inti-cli) y el
+frontend grafico (inti-qt).
+
+%prep
+%setup -q -n inti-installer-%{version}
+
+%build
+
+%install
+mkdir -p %{buildroot}/usr
+cp -a usr/. %{buildroot}/usr/
+
+%post
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications >/dev/null 2>&1 || :
+fi
+
+%postun
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications >/dev/null 2>&1 || :
+fi
+
+%files
+%{_bindir}/inti-installer
+%{_bindir}/inti-cli
+%{_bindir}/inti-qt
+%{_datadir}/applications/io.inti.Installer.desktop
+%{_datadir}/icons/hicolor/scalable/apps/io.inti.Installer.svg
+%{_datadir}/polkit-1/actions/io.inti.Installer.policy
+%license LICENSE
+%doc README.md
+
+%changelog
+* Thu Dec 10 2026 AdderJMdev <AdderJMdev@users.noreply.github.com> - %{version}-1
+- Publicacion %{version}.

@@ -82,20 +82,44 @@ just register       # registra la app como manejador de los tipos de paquete
 `just register` ejecuta `xdg-mime default` para que el explorador y el navegador
 ofrezcan "Abrir con Inti Installer".
 
-## Empaquetado .deb
+## Empaquetado (.deb y .rpm)
+
+Requisitos: Rust, Qt 6 (`qt6-base-dev` + `qt6-declarative-dev` en Debian/Ubuntu;
+`qt6-qtbase-devel` + `qt6-qtdeclarative-devel` en Fedora), CMake, un compilador
+C++ y `dpkg-deb` o `rpmbuild` según el formato.
 
 ```sh
-packaging/build-deb.sh
-# Genera dist/inti-installer_0.1.0_amd64.deb
-
-sudo dpkg -i dist/inti-installer_0.1.0_amd64.deb
+just deb      # dist/inti-installer_<versión>_<arch>.deb
+just rpm      # dist/inti-installer-<versión>-1.<arch>.rpm
+just release  # ambos + dist/SHA256SUMS
 ```
 
-El paquete incluye el launcher, la CLI, el `.desktop`, la política polkit y el
-icono. Si compilas antes algún frontend (`just build-gtk`, `build-qt` o
-`build-cosmic`), el script lo incluye automáticamente en el paquete.
+Cada paquete incluye el launcher, la CLI, el frontend **Qt** (QML), el
+`.desktop`, la política polkit y el icono. Los frontends GTK y COSMIC siguen en
+el repositorio, pero no se empaquetan.
 
-Variables opcionales: `ARCH=arm64 VERSION=0.2.0 packaging/build-deb.sh`.
+Instalación:
+
+```sh
+sudo apt install ./dist/inti-installer_*.deb      # Debian/Ubuntu
+sudo dnf install ./dist/inti-installer-*.rpm      # Fedora
+```
+
+Los paquetes se compilan contra Qt 6.10+ y glibc 2.43, así que el `.deb`
+corresponde a **Ubuntu 26.04+** (Debian 14+) y el `.rpm` a **Fedora 45+**.
+La arquitectura se toma del host de compilación (amd64/x86_64 por defecto);
+para ARM hay que compilar en esa arquitectura.
+
+### Publicar una release
+
+El workflow `.github/workflows/release.yml` compila ambos paquetes en
+contenedores (`ubuntu:26.04` y `quay.io/fedora/fedora:45`) y los adjunta a la
+release junto con `SHA256SUMS`:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## Uso
 

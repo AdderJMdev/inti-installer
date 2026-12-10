@@ -1,62 +1,70 @@
 #!/usr/bin/env bash
-# Construye el paquete .deb de Inti Installer.
+# Construye el paquete .deb de Inti Installer (núcleo, CLI, launcher y Qt).
 #
 # Uso:
 #   packaging/build-deb.sh
-#   ARCH=arm64 VERSION=0.2.0 packaging/build-deb.sh
+#   VERSION=0.2.0 packaging/build-deb.sh
 #
-# Requiere: cargo (Rust) y dpkg-deb. No requiere root para construir el .deb.
+# Requiere: cargo (Rust), Qt 6 (qt6-base-dev, qt6-declarative-dev), CMake,
+# g++ y dpkg-deb. No requiere root para construir el .deb.
 set -euo pipefail
 
-# Asegura que cargo/rustc estén en PATH si rustup aún no está enlazado
-# globalmente (p. ej. /usr/local/bin).
-if ! command -v cargo >/dev/null 2>&1 && [ -x "$HOME/.cargo/bin/cargo" ]; then
-    export PATH="$HOME/.cargo/bin:$PATH"
-fi
+# shellcheck source=packaging/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARCH="${ARCH:-$(dpkg --print-architecture)}"
-VERSION="${VERSION:-0.1.0}"
+VERSION="$(pkg_version)"
+ARCH="$(deb_arch)"
 OUT_DIR="$REPO_ROOT/dist"
 PKG="inti-installer_${VERSION}_${ARCH}.deb"
 
 cd "$REPO_ROOT"
 
-echo "==> Compilando binarios (release)..."
-cargo build --release
+echo "==> Compilando binarios (release) para ${ARCH}..."
+build_binaries
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 chmod 0755 "$STAGE"
 
 echo "==> Preparando árbol del paquete..."
-install -Dm755 target/release/inti-installer \
-    "$STAGE/usr/bin/inti-installer"
-install -Dm755 target/release/inti-cli \
-    "$STAGE/usr/bin/inti-cli"
-install -Dm644 data/io.inti.Installer.desktop \
-    "$STAGE/usr/share/applications/io.inti.Installer.desktop"
-install -Dm644 data/io.inti.Installer.policy \
-    "$STAGE/usr/share/polkit-1/actions/io.inti.Installer.policy"
-install -Dm644 data/icons/io.inti.Installer.svg \
-    "$STAGE/usr/share/icons/hicolor/scalable/apps/io.inti.Installer.svg"
+stage_files "$STAGE"
 
-# Frontends opcionales: se incluyen si ya están compilados.
-for f in gtk qt cosmic; do
-    src="crates/inti-$f/target/release/inti-$f"
-    if [ -x "$src" ]; then
-        echo "==> Incluyendo frontend $f"
-        install -Dm755 "$src" "$STAGE/usr/bin/inti-$f"
-    fi
-done
+LIBC_MIN="$(min_libc_all \
+    "$STAGE/usr/bin/inti-installer" \
+    "$STAGE/usr/bin/inti-cli" \
+    "$STAGE/usr/bin/inti-qt")"
+echo "==> glibc mínima detectada: ${LIBC_MIN}"
+
+DOC_DIR="$(debian_doc_dir "$STAGE")"
+install -Dm644 "$REPO_ROOT/packaging/debian/copyright" "$DOC_DIR/copyright"
+install -Dm644 "$REPO_ROOT/LICENSE" "$DOC_DIR/LICENSE"
+
+cat > "$DOC_DIR/changelog" <<EOF
+inti-installer (${VERSION}) unstable; urgency=medium
+
+  * Publicación ${VERSION}.
+
+ -- AdderJMdev <AdderJMdev@users.noreply.github.com>  $(LC_ALL=C date -R)
+EOF
+gzip -9n "$DOC_DIR/changelog"
+chmod 0644 "$DOC_DIR/changelog.gz"
 
 echo "==> Generando metadatos DEBIAN/..."
 mkdir -p "$STAGE/DEBIAN"
-sed -e "s/^Architecture:.*/Architecture: ${ARCH}/" \
-    -e "s/^Version:.*/Version: ${VERSION}/" \
+sed -e "s/@VERSION@/${VERSION}/" \
+    -e "s/@ARCH@/${ARCH}/" \
+    -e "s/@LIBC@/${LIBC_MIN}/" \
     packaging/debian/control > "$STAGE/DEBIAN/control"
+
+INSTALLED_SIZE="$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)"
+sed -i "s/@INSTALLED_SIZE@/${INSTALLED_SIZE}/" "$STAGE/DEBIAN/control"
+
 install -Dm755 packaging/debian/postinst "$STAGE/DEBIAN/postinst"
 install -Dm755 packaging/debian/postrm   "$STAGE/DEBIAN/postrm"
+
+# Sumas de verificación de los archivos instalados (dpkg las usa al verificar).
+( cd "$STAGE" && find usr -type f -exec md5sum {} + | sort -k2 > DEBIAN/md5sums )
+chmod 0644 "$STAGE/DEBIAN/md5sums"
 
 echo "==> Construyendo ${PKG}..."
 mkdir -p "$OUT_DIR"
@@ -64,5 +72,5 @@ dpkg-deb --root-owner-group --build "$STAGE" "$OUT_DIR/$PKG"
 
 echo
 echo "==> Paquete creado: $OUT_DIR/$PKG"
-echo "    Para inspeccionarlo: dpkg-deb -c $OUT_DIR/$PKG"
-echo "    Para instalarlo:      sudo dpkg -i $OUT_DIR/$PKG"
+echo "    Inspeccionar: dpkg-deb -c $OUT_DIR/$PKG"
+echo "    Instalar:     sudo apt install ./$PKG"

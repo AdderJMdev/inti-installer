@@ -16,3 +16,7 @@ cxx-qt-lib = { version = "0.10", features = ["qt_full"] }
 
 [build-dependencies]
 cxx-qt-build = { version = "0.10", features = ["link_qt_object_files"] }
+
+# Igual que el workspace raíz: binario pequeño y sin símbolos de depuración.
+[profile.release]
+strip = true

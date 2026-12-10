@@ -1,0 +1,81 @@
+name: release
+
+# Publica los paquetes .deb y .rpm al crear un tag vX.Y.Z.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  deb:
+    name: .deb (Ubuntu 26.04)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar en Ubuntu 26.04
+        run: |
+          docker run --rm \
+            -v "$PWD:/src" -w /src \
+            -e VERSION="${{ github.ref_type == 'tag' && github.ref_name || '' }}" \
+            ubuntu:26.04 bash packaging/ci-deb.sh
+
+      - name: Ajustar permisos
+        run: sudo chown -R "$(id -u):$(id -g)" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  rpm:
+    name: .rpm (Fedora 45)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar en Fedora 45
+        run: |
+          docker run --rm \
+            -v "$PWD:/src" -w /src \
+            -e VERSION="${{ github.ref_type == 'tag' && github.ref_name || '' }}" \
+            quay.io/fedora/fedora:45 bash packaging/ci-rpm.sh
+
+      - name: Ajustar permisos
+        run: sudo chown -R "$(id -u):$(id -g)" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+          if-no-files-found: error
+
+  release:
+    name: Publicar release
+    needs: [deb, rpm]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generar sumas de verificación
+        run: |
+          cd artifacts
+          sha256sum ./* > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

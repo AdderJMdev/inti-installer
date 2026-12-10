@@ -1,22 +1,21 @@
 Package: inti-installer
-Version: 0.1.0
+Version: @VERSION@
 Section: admin
 Priority: optional
-Architecture: amd64
+Architecture: @ARCH@
+Installed-Size: @INSTALLED_SIZE@
 Maintainer: AdderJMdev <AdderJMdev@users.noreply.github.com>
-Depends: libc6 (>= 2.34)
-Recommends: policykit-1, apt
-Suggests: flatpak, snapd, rpm, dnf, zypper, inti-installer-gtk, inti-installer-qt, inti-installer-cosmic
 Homepage: https://github.com/AdderJMdev/inti-installer
+Depends: libc6 (>= @LIBC@), pkexec | policykit-1, libqt6core6t64 (>= 6.10), libqt6gui6 (>= 6.10), libqt6qml6 (>= 6.10), libqt6quick6 (>= 6.10), libqt6quickcontrols2-6 (>= 6.10), libqt6quicktemplates2-6 (>= 6.10), libqt6qmlmodels6 (>= 6.10), libqt6qmlworkerscript6 (>= 6.10), libqt6network6 (>= 6.10), libqt6dbus6 (>= 6.10), libqt6opengl6 (>= 6.10), qml6-module-qtquick (>= 6.10), qml6-module-qtquick-controls (>= 6.10), qml6-module-qtquick-layouts (>= 6.10), qml6-module-qtquick-templates (>= 6.10), qml6-module-qtqml (>= 6.10), qml6-module-qtqml-models (>= 6.10), qml6-module-qtqml-workerscript (>= 6.10), libgl1, libxkbcommon0
+Recommends: apt
+Suggests: flatpak, snapd
 Description: Asistente gráfico de instalación de paquetes de software
- Inti Installer instala paquetes .deb, .rpm, .flatpak, .snap y ejecuta
- .appimage, con confirmación previa, barra de progreso y detección de
+ Inti Installer instala paquetes .deb, .rpm, .flatpak y .snap, y ejecuta
+ AppImages, con confirmación previa, barra de progreso y detección de
  dependencias faltantes con sugerencia de instalación.
  .
  Se integra con el explorador de archivos y el navegador mediante tipos
- MIME (xdg), y hereda el tema y los estilos del escritorio (GTK, Qt o
- COSMIC) a través de su frontend nativo.
+ MIME (xdg) y usa el frontend Qt (QML) para adaptarse al tema del escritorio.
  .
- Este paquete contiene el núcleo, la CLI y el launcher. Los frontends
- gráficos se distribuyen en paquetes separados (inti-installer-gtk,
- inti-installer-qt, inti-installer-cosmic).
+ El paquete incluye el launcher (inti-installer), la CLI (inti-cli) y el
+ frontend gráfico (inti-qt).
