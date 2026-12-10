@@ -2,7 +2,7 @@
 name = "inti-cosmic"
 version = "0.1.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "MIT"
 description = "Frontend COSMIC (libcosmic) de Inti Installer"
 
 # Crate independiente: libcosmic se distribuye por git y requiere sus

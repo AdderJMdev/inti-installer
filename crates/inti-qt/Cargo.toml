@@ -2,7 +2,7 @@
 name = "inti-qt"
 version = "0.1.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "MIT"
 description = "Frontend Qt (cxx-qt + QML) de Inti Installer"
 
 # Crate independiente: cxx-qt necesita Qt 6 + CMake + compilador C++ y `qmake`.

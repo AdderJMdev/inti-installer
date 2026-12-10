@@ -146,5 +146,5 @@ muestran sus metadatos y una confirmación explícita antes de ejecutarlo.
 
 ## Licencia
 
-GPL-3.0-or-later. Consulta el archivo [`LICENSE`](LICENSE) para el texto
-completo de la licencia.
+MIT. Consulta el archivo [`LICENSE`](LICENSE) para el texto completo de la
+licencia.

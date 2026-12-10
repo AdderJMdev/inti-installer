@@ -5,7 +5,7 @@ Name:           inti-installer
 Version:        @VERSION@
 Release:        1
 Summary:        Asistente grafico de instalacion de paquetes para GNU/Linux
-License:        GPL-3.0-or-later
+License:        MIT
 URL:            https://github.com/AdderJMdev/inti-installer
 Source0:        inti-installer-%{version}.tar.gz
 
