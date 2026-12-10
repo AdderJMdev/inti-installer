@@ -1,0 +1,22 @@
+Package: inti-installer
+Version: 0.1.0
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: AdderJMdev <AdderJMdev@users.noreply.github.com>
+Depends: libc6 (>= 2.34)
+Recommends: policykit-1, apt
+Suggests: flatpak, snapd, rpm, dnf, zypper, inti-installer-gtk, inti-installer-qt, inti-installer-cosmic
+Homepage: https://github.com/AdderJMdev/inti-installer
+Description: Asistente gráfico de instalación de paquetes de software
+ Inti Installer instala paquetes .deb, .rpm, .flatpak, .snap y ejecuta
+ .appimage, con confirmación previa, barra de progreso y detección de
+ dependencias faltantes con sugerencia de instalación.
+ .
+ Se integra con el explorador de archivos y el navegador mediante tipos
+ MIME (xdg), y hereda el tema y los estilos del escritorio (GTK, Qt o
+ COSMIC) a través de su frontend nativo.
+ .
+ Este paquete contiene el núcleo, la CLI y el launcher. Los frontends
+ gráficos se distribuyen en paquetes separados (inti-installer-gtk,
+ inti-installer-qt, inti-installer-cosmic).

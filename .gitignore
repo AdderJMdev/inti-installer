@@ -1,0 +1,20 @@
+# Artefactos de compilación de Cargo (workspace raíz y crates independientes)
+target/
+**/target/
+
+# Paquetes generados por packaging/build-deb.sh
+/dist/
+
+# Copias de seguridad de rustc
+*.rs.bk
+
+# Artefactos de editores / tooling
+.qmlls.ini
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Nota: los Cargo.lock SÍ se versionan (es una aplicación, no una librería),
+# para que las compilaciones sean reproducibles.

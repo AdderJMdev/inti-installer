@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Inti Installer
+GenericName=Asistente de instalación
+Comment=Instala paquetes .deb, .rpm, .flatpak, .snap y ejecuta .appimage
+Exec=inti-installer %U
+Icon=io.inti.Installer
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/x-debian-package;application/x-rpm;application/x-redhat-package-manager;application/vnd.flatpak;application/vnd.flatpak.ref;application/vnd.snap;application/vnd.appimage;application/x-iso9660-appimage;x-scheme-handler/flatpak;x-scheme-handler/snap;

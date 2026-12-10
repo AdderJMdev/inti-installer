@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+# Reconstruye la caché de desktop entries para que Inti Installer aparezca en
+# "Abrir con..." del explorador de archivos y del navegador.
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+fi
+
+exit 0

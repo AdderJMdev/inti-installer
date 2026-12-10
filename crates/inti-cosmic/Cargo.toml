@@ -1,0 +1,17 @@
+[package]
+name = "inti-cosmic"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Frontend COSMIC (libcosmic) de Inti Installer"
+
+# Crate independiente: libcosmic se distribuye por git y requiere sus
+# submodules, así que no se incluye en el workspace raíz.
+[workspace]
+
+[dependencies]
+inti-core = { path = "../inti-core" }
+
+# libcosmic usa `[lib] name = "cosmic"` (se importa como `cosmic`).
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic.git"

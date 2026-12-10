@@ -1,0 +1,10 @@
+# Normaliza finales de línea a LF en el repositorio
+* text=auto eol=lf
+
+# Binarios
+*.deb binary
+*.png   binary
+*.ico   binary
+
+# Los lockfiles no deben sufrir diffs ruidosos en revisiones
+Cargo.lock linguist-generated

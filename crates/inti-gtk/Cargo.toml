@@ -1,0 +1,15 @@
+[package]
+name = "inti-gtk"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Frontend GTK4/libadwaita de Inti Installer"
+
+# Crate independiente (no miembro del workspace raíz) para no obligar a instalar
+# las dependencias de sistema de GTK al compilar solo el núcleo.
+[workspace]
+
+[dependencies]
+inti-core = { path = "../inti-core" }
+gtk = { package = "gtk4", version = "0.9" }
+adw = { package = "libadwaita", version = "0.7" }

@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/inti-core",
+    "crates/inti-installer",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Inti Installer contributors"]
+
+[workspace.dependencies]
+thiserror = "1"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
